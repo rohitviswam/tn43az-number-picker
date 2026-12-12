@@ -1,0 +1,16 @@
+{
+  "name": "TN 43 AZ — Pick Our Number",
+  "short_name": "Our Number",
+  "description": "Choose a TN 43 AZ registration number from the numbers available at the Gudalur RTO.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1b4f72",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

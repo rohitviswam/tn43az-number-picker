@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b4f72">
+<title>TN 43 AZ — Pick Our Number</title>
+<meta name="description" content="Choose a TN 43 AZ registration number from the numbers available at the Gudalur RTO.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231b4f72'/><text y='68' x='50' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>43</text></svg>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Our Number">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Gudalur RTO · available now</p>
+    <h1>Let's pick our number</h1>
+    <p class="lede">
+      These are the <strong>TN&nbsp;43&nbsp;AZ</strong> numbers that are still free
+      <em>and</em> add up correctly for Rohit. Any number on this page is a good one —
+      just choose the one you like the look of.
+    </p>
+  </div>
+</header>
+
+<nav class="tabs wrap" role="tablist" aria-label="Which numbers to show">
+  <button class="tab is-on" role="tab" aria-selected="true" data-view="top">
+    <span class="tab-title">Best 17</span>
+    <span class="tab-sub">Rohit's favourites</span>
+  </button>
+  <button class="tab" role="tab" aria-selected="false" data-view="all">
+    <span class="tab-title">All 450</span>
+    <span class="tab-sub">Browse &amp; filter</span>
+  </button>
+  <button class="tab" role="tab" aria-selected="false" data-view="saved">
+    <span class="tab-title">Saved <span class="pill" id="savedCount">0</span></span>
+    <span class="tab-sub">Your shortlist</span>
+  </button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ---------------- filters, only for the All view ---------------- -->
+  <section class="filters" id="filters" hidden aria-label="Narrow down the numbers">
+
+    <label class="search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="search" id="q" inputmode="numeric" autocomplete="off"
+             placeholder="Type any digits, e.g. 66">
+      <button type="button" class="search-clear" id="qClear" hidden aria-label="Clear the search box">✕</button>
+    </label>
+
+    <div class="switches">
+      <label class="switch">
+        <input type="checkbox" id="fRange">
+        <span class="switch-box" aria-hidden="true"></span>
+        <span class="switch-text">
+          <strong>Only 6000 to 7000</strong>
+          <small>The range Rohit likes best</small>
+        </span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="fNoEight">
+        <span class="switch-box" aria-hidden="true"></span>
+        <span class="switch-text">
+          <strong>Nothing with an 8</strong>
+          <small>Leaves out every number containing 8</small>
+        </span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="fFancy">
+        <span class="switch-box" aria-hidden="true"></span>
+        <span class="switch-text">
+          <strong>Only easy-to-remember ones</strong>
+          <small>Mirrors, doubles, triples, sequences</small>
+        </span>
+      </label>
+    </div>
+
+    <fieldset class="chips">
+      <legend>Kind of number</legend>
+      <div class="chip-row" id="chipRow">
+        <label class="chip"><input type="radio" name="grp" value="" checked><span>Any kind</span></label>
+        <label class="chip"><input type="radio" name="grp" value="mirror"><span>Mirror · 6556</span></label>
+        <label class="chip"><input type="radio" name="grp" value="repeat"><span>Repeats · 6565</span></label>
+        <label class="chip"><input type="radio" name="grp" value="triple"><span>Triples · 6664</span></label>
+        <label class="chip"><input type="radio" name="grp" value="sequence"><span>In a row · 7654</span></label>
+        <label class="chip"><input type="radio" name="grp" value="round"><span>Round · 6700</span></label>
+        <label class="chip"><input type="radio" name="grp" value="pair"><span>Doubles · 6277</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="chips">
+      <legend>Order them by</legend>
+      <div class="chip-row">
+        <label class="chip"><input type="radio" name="sort" value="score" checked><span>Easiest to remember</span></label>
+        <label class="chip"><input type="radio" name="sort" value="num"><span>Smallest number first</span></label>
+      </div>
+    </fieldset>
+
+    <button type="button" class="btn-reset" id="reset">Start again — show all 450</button>
+  </section>
+
+  <!-- ---------------- saved-list actions ---------------- -->
+  <section class="saved-actions" id="savedActions" hidden>
+    <button type="button" class="btn" id="copySaved">Copy my list</button>
+    <button type="button" class="btn btn-quiet" id="clearSaved">Remove all</button>
+  </section>
+
+  <p class="count" id="count" role="status" aria-live="polite"></p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="more" id="more" hidden>
+    <button type="button" class="btn" id="moreBtn">Show more</button>
+    <p class="more-note" id="moreNote"></p>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <p class="empty-big">Nothing matches</p>
+    <p>That is too many things at once. Try switching something off.</p>
+    <button type="button" class="btn" id="emptyReset">Show all 450 again</button>
+  </div>
+
+  <!-- ---------------- explainer ---------------- -->
+  <details class="why">
+    <summary>Why only these numbers?</summary>
+    <div class="why-body">
+      <p>
+        Every letter and digit on a plate has a number value. For
+        <strong>TN&nbsp;43&nbsp;AZ</strong> those add up to <strong>24</strong>,
+        which is <strong>6</strong>.
+      </p>
+      <p>
+        Rohit's lucky total is <strong>1</strong>. So the last four digits have to add
+        up to <strong>13, 22 or 31</strong> — that is the only way the whole plate
+        comes to 1. Out of every number free at the Gudalur RTO,
+        <strong>450</strong> do that. They are all on the "All 450" tab.
+      </p>
+      <p>
+        A digit sum of <strong>22</strong> is considered the best of the three.
+        <strong>13</strong> is the one some people avoid. Numbers containing
+        <strong>8</strong> are also often avoided, which is why there is a switch for it.
+      </p>
+      <p class="why-note">
+        Nothing here can go wrong — tapping a star only saves it on this phone.
+        Nobody is told and nothing is booked.
+      </p>
+    </div>
+  </details>
+
+</main>
+
+<footer class="foot wrap">
+  <p>450 numbers · TN 43 AZ · Gudalur RTO list of 12 December 2026</p>
+</footer>
+
+<button type="button" class="to-top" id="toTop" aria-label="Back to the top">
+  <span aria-hidden="true">↑</span>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
