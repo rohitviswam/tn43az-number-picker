@@ -12,11 +12,19 @@
  * sort in the app behaves consistently. SHEET_SCORES below is the full set
  * of sheet-provided values and is asserted against the computed values at
  * build time -- if the rule ever drifts, this build fails loudly.
+ *
+ * The app itself ships only the numbers inside RANGE_MIN..RANGE_MAX. The
+ * verification above still runs against the whole 450-number sheet, so
+ * narrowing the range can never quietly weaken the build-time check.
  */
 
 'use strict';
 const fs = require('fs');
 const path = require('path');
+
+// Only numbers in this inclusive range are published to the app.
+const RANGE_MIN = 5900;
+const RANGE_MAX = 6900;
 
 // ---------------------------------------------------------------------------
 // The 450 available TN 43 AZ numbers with a full-plate Chaldean total of 1,
@@ -199,7 +207,6 @@ function analyse(last4) {
     digitSum,
     reducesTo: reduceToDigit(digitSum),
     fullTotal: reduceToDigit(PREFIX_TOTAL + digitSum),
-    inRange: +last4 >= 6000 && +last4 < 7000,
     eights,
     groups: [...new Set(labels.map((l) => GROUP[l]).filter(Boolean))],
     friendly: labels.length
@@ -392,11 +399,7 @@ function main() {
   }
 
   const picks = new Map(TOP_PICKS);
-  const rows = AVAILABLE.map((n, i) => {
-    const r = analyse(n);
-    const rank = TOP_PICKS.findIndex(([p]) => p === n);
-    return { ...r, index: i + 1, topPick: rank === -1 ? 0 : rank + 1, why: picks.get(n) || '' };
-  });
+  const rows = AVAILABLE.map((n) => analyse(n));
 
   // Every number on the sheet is there because the full plate totals 1.
   const wrong = rows.filter((r) => r.fullTotal !== TARGET_TOTAL);
@@ -420,6 +423,22 @@ function main() {
     process.exit(1);
   }
 
+  // Everything above was checked against the whole sheet. Only now does the
+  // published range get carved out, and the hand-picked favourites are
+  // renumbered so "Pick no. 1..N" stays contiguous inside it.
+  const inRange = rows.filter((r) => +r.last4 >= RANGE_MIN && +r.last4 <= RANGE_MAX);
+  if (!inRange.length) {
+    throw new Error(`no numbers in ${RANGE_MIN}-${RANGE_MAX}`);
+  }
+  const pickOrder = TOP_PICKS
+    .map(([n]) => n)
+    .filter((n) => inRange.some((r) => r.last4 === n));
+  inRange.forEach((r, i) => {
+    r.index = i + 1;
+    r.topPick = pickOrder.indexOf(r.last4) + 1;
+    r.why = picks.get(r.last4) || '';
+  });
+
   const payload = {
     meta: {
       series: 'TN 43 AZ',
@@ -427,17 +446,18 @@ function main() {
       prefixTotal: PREFIX_TOTAL,
       targetTotal: TARGET_TOTAL,
       source: 'TN43AZ_available_numbers.csv, uploaded 12 Dec 2026',
-      count: rows.length,
-      inRangeCount: rows.filter((r) => r.inRange).length,
+      count: inRange.length,
+      sheetCount: rows.length,
+      rangeMin: RANGE_MIN,
+      rangeMax: RANGE_MAX,
       generated: new Date().toISOString().slice(0, 10),
     },
-    plates: rows.map((r) => ({
+    plates: inRange.map((r) => ({
       n: r.last4,
       p: r.pattern,
       f: r.friendly,
       s: r.score,
       d: r.digitSum,
-      r: r.inRange ? 1 : 0,
       e: r.eights,
       g: r.groups,
       t: r.topPick,
@@ -451,12 +471,12 @@ function main() {
     'window.PLATE_DATA = ' + JSON.stringify(payload) + ';\n');
 
   const verified = SHEET_SCORES.length;
-  console.log(`OK  ${rows.length} numbers written to data.js`);
   console.log(`OK  ${verified}/${verified} sheet-scored numbers match the recovered rule`);
-  console.log(`OK  all ${rows.length} numbers have a full-plate total of ${TARGET_TOTAL}`);
-  console.log(`    ${payload.meta.inRangeCount} in 6000-7000, ` +
-    `${rows.filter((r) => r.eights === 0).length} with no 8, ` +
-    `${rows.filter((r) => r.score >= 20).length} with a clear pattern`);
+  console.log(`OK  all ${rows.length} sheet numbers have a full-plate total of ${TARGET_TOTAL}`);
+  console.log(`OK  ${inRange.length} numbers in ${RANGE_MIN}-${RANGE_MAX} written to data.js`);
+  console.log(`    ${inRange.filter((r) => r.eights === 0).length} with no 8, ` +
+    `${inRange.filter((r) => r.score >= 20).length} with a clear pattern, ` +
+    `${pickOrder.length} hand-picked favourites`);
 }
 
 main();

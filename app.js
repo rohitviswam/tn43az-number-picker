@@ -5,6 +5,10 @@
   var DATA = (window.PLATE_DATA || { meta: {}, plates: [] });
   var PLATES = DATA.plates;
   var TOTAL = PLATES.length;
+  // Rohit's favourites, best first. Counts in the copy come from here and from
+  // TOTAL, so changing the published range never leaves a stale number on screen.
+  var PICKS = PLATES.filter(function (p) { return p.t > 0; })
+    .sort(function (x, y) { return x.t - y.t; });
   var STORE_KEY = 'tn43az.saved.v1';
   var PAGE = 48;               // cards added at a time — keeps phones responsive
 
@@ -22,7 +26,6 @@
     savedCount: document.getElementById('savedCount'),
     q: document.getElementById('q'),
     qClear: document.getElementById('qClear'),
-    fRange: document.getElementById('fRange'),
     fNoEight: document.getElementById('fNoEight'),
     fFancy: document.getElementById('fFancy'),
     reset: document.getElementById('reset'),
@@ -36,17 +39,25 @@
   var shown = PAGE;
 
   /* --------------------------------------------------------- saved list */
+  var KNOWN = {};
+  PLATES.forEach(function (p) { KNOWN[p.n] = true; });
+
   function loadSaved() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
       var arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr.filter(function (n) { return typeof n === 'string'; }) : [];
+      if (!Array.isArray(arr)) return [];
+      // Drop anything no longer in the list -- a number saved before the
+      // published range changed would otherwise be counted on the Saved tab
+      // without a card ever appearing for it.
+      return arr.filter(function (n) { return typeof n === 'string' && KNOWN[n]; });
     } catch (e) { return []; }
   }
   function persist() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* private mode */ }
   }
   var saved = loadSaved();
+  persist();                   // write the pruned list straight back
   var isSaved = function (n) { return saved.indexOf(n) !== -1; };
 
   /* ------------------------------------------------- reading it out loud */
@@ -75,10 +86,7 @@
   }
 
   function visible() {
-    if (view === 'top') {
-      return PLATES.filter(function (p) { return p.t > 0; })
-        .sort(function (x, y) { return x.t - y.t; });
-    }
+    if (view === 'top') return PICKS.slice();
     if (view === 'saved') {
       return saved.map(function (n) {
         for (var i = 0; i < TOTAL; i++) if (PLATES[i].n === n) return PLATES[i];
@@ -90,7 +98,6 @@
     var grp = pick('grp');
     var list = PLATES.filter(function (p) {
       if (q && p.n.indexOf(q) === -1) return false;
-      if (el.fRange.checked && !p.r) return false;
       if (el.fNoEight.checked && p.e > 0) return false;
       if (el.fFancy.checked && p.s < 20) return false;
       if (grp && p.g.indexOf(grp) === -1) return false;
@@ -140,7 +147,6 @@
         sumTag(p.d) +
         (p.e === 0 ? '<span class="tag good">No 8</span>'
                    : '<span class="tag warn">Has ' + (p.e > 1 ? p.e + ' eights' : 'an 8') + '</span>') +
-        (p.r ? '<span class="tag">In the 6000s</span>' : '') +
       '</div>' +
       '<button type="button" class="star" data-num="' + p.n + '" aria-pressed="' + on + '" ' +
         'aria-label="' + (on ? 'Remove TN 43 AZ ' + p.n + ' from your list'
@@ -154,15 +160,15 @@
     if (view === 'saved') {
       return '<p class="empty-big">Your list is empty</p>' +
         '<p>Tap the ☆ on any number and it will be kept here for you.</p>' +
-        '<button type="button" class="btn" data-goto="top">See Rohit\'s best 17</button>';
+        '<button type="button" class="btn" data-goto="top">See Rohit\'s best ' + PICKS.length + '</button>';
     }
     return '<p class="empty-big">Nothing matches</p>' +
       '<p>That is a few too many things at once. Try switching one off.</p>' +
-      '<button type="button" class="btn" data-reset="1">Show all 450 again</button>';
+      '<button type="button" class="btn" data-reset="1">Show all ' + TOTAL + ' again</button>';
   }
 
   function countText(n) {
-    if (view === 'top') return 'Rohit\'s <b>17</b> favourites, his best one first.';
+    if (view === 'top') return 'Rohit\'s <b>' + PICKS.length + '</b> favourites, his best one first.';
     if (view === 'saved') {
       return n === 1 ? 'You have kept <b>1</b> number.' : 'You have kept <b>' + n + '</b> numbers.';
     }
@@ -276,7 +282,6 @@
 
   function resetFilters() {
     el.q.value = '';
-    el.fRange.checked = false;
     el.fNoEight.checked = false;
     el.fFancy.checked = false;
     var any = document.querySelector('input[name="grp"][value=""]');
@@ -289,7 +294,7 @@
   el.reset.addEventListener('click', resetFilters);
   el.q.addEventListener('input', refresh);
   el.qClear.addEventListener('click', function () { el.q.value = ''; el.q.focus(); refresh(); });
-  [el.fRange, el.fNoEight, el.fFancy].forEach(function (c) { c.addEventListener('change', refresh); });
+  [el.fNoEight, el.fFancy].forEach(function (c) { c.addEventListener('change', refresh); });
   document.querySelectorAll('input[name="grp"],input[name="sort"]').forEach(function (r) {
     r.addEventListener('change', refresh);
   });
@@ -346,9 +351,20 @@
   });
 
   /* ----------------------------------------------------------------- go */
+  function stampCounts() {
+    var top = document.getElementById('topCount');
+    var all = document.getElementById('allCount');
+    if (top) top.textContent = PICKS.length;
+    if (all) all.textContent = TOTAL;
+    Array.prototype.forEach.call(document.querySelectorAll('.js-total'), function (n) {
+      n.textContent = TOTAL;
+    });
+  }
+
   if (!TOTAL) {
     el.count.textContent = 'The number list could not be loaded.';
   } else {
+    stampCounts();
     render();
   }
 })();

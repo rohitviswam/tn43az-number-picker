@@ -8,14 +8,15 @@ plain-English filters, and a shortlist that is saved on the phone.
 
 ## What is in the list
 
-All **450** available numbers whose **full plate total is 1** under Chaldean
-numerology. The series `TN 43 AZ` is worth 24, which reduces to 6, so the last
-four digits must add up to **13, 22 or 31** for the whole plate to come to 1.
+The available numbers between **5900 and 6900** whose **full plate total is 1**
+under Chaldean numerology. The series `TN 43 AZ` is worth 24, which reduces to 6,
+so the last four digits must add up to **13, 22 or 31** for the whole plate to
+come to 1. 450 available numbers do that; **105** of them are in the published
+range, which is set by `RANGE_MIN`/`RANGE_MAX` in `tools/generate-data.js`.
 
-- **107** of them fall in the 6000–7000 range
-- **248** contain no 8
-- **45** have a clear, easy-to-remember pattern
-- **17** are the hand-picked favourites shown on the first tab
+- **76** contain no 8
+- **9** have a clear, easy-to-remember pattern
+- **7** are the hand-picked favourites shown on the first tab
 
 ## The data
 
@@ -32,7 +33,9 @@ The spreadsheet scored patterns for only 143 of the 450 numbers. The scoring
 rule was recovered from those rows and is re-applied to all 450 so the filters
 behave consistently. The build asserts the recovered rule against every value
 the spreadsheet stated and **fails if a single one disagrees**, so the generated
-data can never silently drift from the source.
+data can never silently drift from the source. Verification runs against the
+whole 450-number sheet before the published range is carved out, so narrowing
+the range cannot weaken the check.
 
 ## Running it
 

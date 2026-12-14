@@ -23,20 +23,21 @@
     <p class="eyebrow">Gudalur RTO · available now</p>
     <h1>Let's pick our number</h1>
     <p class="lede">
-      These are the <strong>TN&nbsp;43&nbsp;AZ</strong> numbers that are still free
-      <em>and</em> add up correctly for Rohit. Any number on this page is a good one —
-      just choose the one you like the look of.
+      These are the <strong>TN&nbsp;43&nbsp;AZ</strong> numbers from
+      <strong>5900 to 6900</strong> that are still free <em>and</em> add up
+      correctly for Rohit. Any number on this page is a good one — just choose
+      the one you like the look of.
     </p>
   </div>
 </header>
 
 <nav class="tabs wrap" role="tablist" aria-label="Which numbers to show">
   <button class="tab is-on" role="tab" aria-selected="true" data-view="top">
-    <span class="tab-title">Best 17</span>
+    <span class="tab-title">Best <span id="topCount">7</span></span>
     <span class="tab-sub">Rohit's favourites</span>
   </button>
   <button class="tab" role="tab" aria-selected="false" data-view="all">
-    <span class="tab-title">All 450</span>
+    <span class="tab-title">All <span id="allCount">105</span></span>
     <span class="tab-sub">Browse &amp; filter</span>
   </button>
   <button class="tab" role="tab" aria-selected="false" data-view="saved">
@@ -58,14 +59,6 @@
     </label>
 
     <div class="switches">
-      <label class="switch">
-        <input type="checkbox" id="fRange">
-        <span class="switch-box" aria-hidden="true"></span>
-        <span class="switch-text">
-          <strong>Only 6000 to 7000</strong>
-          <small>The range Rohit likes best</small>
-        </span>
-      </label>
       <label class="switch">
         <input type="checkbox" id="fNoEight">
         <span class="switch-box" aria-hidden="true"></span>
@@ -91,7 +84,7 @@
         <label class="chip"><input type="radio" name="grp" value="mirror"><span>Mirror · 6556</span></label>
         <label class="chip"><input type="radio" name="grp" value="repeat"><span>Repeats · 6565</span></label>
         <label class="chip"><input type="radio" name="grp" value="triple"><span>Triples · 6664</span></label>
-        <label class="chip"><input type="radio" name="grp" value="sequence"><span>In a row · 7654</span></label>
+        <label class="chip"><input type="radio" name="grp" value="sequence"><span>In a row · 6547</span></label>
         <label class="chip"><input type="radio" name="grp" value="round"><span>Round · 6700</span></label>
         <label class="chip"><input type="radio" name="grp" value="pair"><span>Doubles · 6277</span></label>
       </div>
@@ -105,7 +98,7 @@
       </div>
     </fieldset>
 
-    <button type="button" class="btn-reset" id="reset">Start again — show all 450</button>
+    <button type="button" class="btn-reset" id="reset">Start again — show all <span class="js-total">105</span></button>
   </section>
 
   <!-- ---------------- saved-list actions ---------------- -->
@@ -126,7 +119,7 @@
   <div class="empty" id="empty" hidden>
     <p class="empty-big">Nothing matches</p>
     <p>That is too many things at once. Try switching something off.</p>
-    <button type="button" class="btn" id="emptyReset">Show all 450 again</button>
+    <button type="button" class="btn" id="emptyReset">Show all <span class="js-total">105</span> again</button>
   </div>
 
   <!-- ---------------- explainer ---------------- -->
@@ -141,8 +134,9 @@
       <p>
         Rohit's lucky total is <strong>1</strong>. So the last four digits have to add
         up to <strong>13, 22 or 31</strong> — that is the only way the whole plate
-        comes to 1. Out of every number free at the Gudalur RTO,
-        <strong>450</strong> do that. They are all on the "All 450" tab.
+        comes to 1. Out of every number free at the Gudalur RTO, 450 do that, and
+        <strong>105</strong> of those fall between <strong>5900 and 6900</strong>,
+        which is the range we are choosing from. Those 105 are on the "All" tab.
       </p>
       <p>
         A digit sum of <strong>22</strong> is considered the best of the three.
@@ -159,7 +153,7 @@
 </main>
 
 <footer class="foot wrap">
-  <p>450 numbers · TN 43 AZ · Gudalur RTO list of 12 December 2026</p>
+  <p>105 numbers · 5900 to 6900 · TN 43 AZ · Gudalur RTO list of 12 December 2026</p>
 </footer>
 
 <button type="button" class="to-top" id="toTop" aria-label="Back to the top">
